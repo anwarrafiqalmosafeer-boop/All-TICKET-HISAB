@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>টিকেটের হিসাব খাতা</title>
+  <style>
+    :root {
+      --bg-main: #0f1110;
+      --bg-card: #181b1a;
+      --bg-input: #202423;
+      --border: #2c312f;
+      --text-main: #e8ecea;
+      --text-muted: #98a29e;
+      --accent: #73b89b;
+      --accent-dark: #55967b;
+      --green: #69c996;
+      --amber: #e3a84b;
+      --red: #e56b6f;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif, "Noto Sans Bengali";
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 18px 14px 48px;
+    }
+
+    .app-container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 22px;
+      font-weight: 700;
+      color: #f3f6f4;
+    }
+
+    .ticket-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 22px;
+      background: #e8b948;
+      color: #161817;
+      border-radius: 5px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: #464e4b;
+      background: #272c2a;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0e1713;
+      border: none;
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      background: #84c7ab;
+    }
+
+    .btn-danger {
+      background: rgba(229, 107, 111, 0.14);
+      color: #ff8c90;
+      border-color: rgba(229, 107, 111, 0.35);
+    }
+
+    /* Daily Date Bar */
+    .daily-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .daily-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .date-picker-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .date-picker-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .mode-toggle {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+    }
+
+    .mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: #0f1714;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 12px 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: #464e4b;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0e1613;
+      border-color: var(--accent);
+    }
+
+    /* Card / Panel */
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Summary Grid */
+    .stats-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .stats-grid-6 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .stat-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+
+    .stat-box.highlight-profit {
+      border-color: rgba(115, 184, 155, 0.55);
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .stat-value.neutral {
+      color: var(--text-main);
+    }
+
+    .stat-value.due {
+      color: var(--amber);
+    }
+
+    /* Form Fields */
+    .form-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .input,
+    select.input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .input:focus,
+    select.input:focus {
+      border-color: var(--accent);
+    }
+
+    .calc-preview {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 6px 0 12px;
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .submit-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #0e1613;
+      border: none;
+      border-radius: 10px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .submit-btn:hover {
+      background: #84c7ab;
+    }
+
+    /* Filter & Search Bar */
+    .filter-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .filter-row .input {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .filter-row select.input {
+      width: auto;
+      min-width: 170px;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .empty-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .footer-note {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12px;
+      margin-top: 16px;
+    }
+
+    /* Custom Calendar Popup (Image 4 style) */
+    .cal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 14px;
+    }
+
+    .cal-backdrop.open {
+      display: flex;
+    }
+
+    .cal-popup {
+      width: 310px;
+      background: #ffffff;
+      color: #22252a;
+      border-radius: 6px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      padding: 16px;
+      user-select: none;
+    }
+
+    .cal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .cal-month-select {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1f242b;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 4px;
+    }
+
+    .cal-month-select:hover {
+      background: #f0f2f6;
+    }
+
+    .cal-nav-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .cal-arrow {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      color: #4a5260;
+      font-size: 16px;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .cal-arrow:hover {
+      background: #eef1f6;
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 12px;
+      color: #7b8494;
+      margin-bottom: 8px;
+    }
+
+    .cal-month-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #6f7785;
+      margin-bottom: 8px;
+      padding-left: 6px;
+    }
+
+    .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .cal-day {
+      height: 34px;
+      border: none;
+      background: transparent;
+      color: #2b303a;
+      font-size: 13px;
+      border-radius: 50%;
+      cursor: pointer;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      width: 34px;
+    }
+
+    .cal-day:hover:not(:disabled) {
+      background: #e9eef8;
+    }
+
+    .cal-day.selected {
+      background: #3f51b5;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .cal-day.has-data::after {
+      content: "";
+      position: absolute;
+      bottom: 4px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #3f51b5;
+    }
+
+    .cal-day.selected.has-data::after {
+      background: #ffffff;
+    }
+
+    .cal-day:disabled {
+      color: transparent;
+      cursor: default;
+    }
+
+    /* Spreadsheet Print Sheet (Image 15/16 style) */
+    .print-sheet {
+      display: none;
+      background: #ffffff;
+      color: #111111;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .sheet-table {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .sheet-table td,
+    .sheet-table th {
+      border: 1px solid #d4d7dd;
+      padding: 5px 10px;
+      color: #111111;
+      white-space: nowrap;
+    }
+
+    .sheet-date-hdr {
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .sheet-profit-hdr {
+      font-weight: 700;
+      color: #d62828 !important;
+      text-align: center;
+    }
+
+    .sheet-amt {
+      color: #154c9e !important;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .sheet-profit {
+      color: #d62828 !important;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .sheet-code {
+      font-weight: 700;
+      text-align: left;
+    }
+
+    .sheet-label {
+      font-weight: 700;
+      text-align: left;
+    }
+
+    .sheet-total-row td {
+      background-color: #ffff00 !important;
+      font-weight: 700;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    @media (max-width: 760px) {
+      .nav-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .form-grid-4,
+      .form-grid-3,
+      .stats-grid-6 {
+        grid-template-columns: 1fr;
+      }
+      .stats-grid-4,
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 0 !important;
+      }
+      .app-container,
+      .cal-backdrop {
+        display: none !important;
+      }
+      .print-sheet {
+        display: block !important;
+        width: 100% !important;
+      }
+      .sheet-table {
+        max-width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand-title">
+        <span class="ticket-icon">৳</span>
+        <span>টিকেটের হিসাব খাতা</span>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn" id="backupBtn">⬆ ব্যাকআপ</button>
+        <button type="button" class="btn" id="restoreBtn">⬇ রিস্টোর</button>
+        <input type="file" id="restoreFileInput" accept=".json" hidden />
+      </div>
+    </header>
+
+    <!-- Daily Date Navigation -->
+    <section class="daily-bar">
+      <div class="daily-controls">
+        <span style="font-size:13px;color:var(--text-muted);">তারিখ অনুযায়ী ডেইলি হিসাব:</span>
+        <div class="mode-toggle">
+          <button type="button" class="mode-btn active" id="modeDailyBtn">এই দিনের হিসাব</button>
+          <button type="button" class="mode-btn" id="modeAllBtn">সব দিনের হিসাব</button>
+        </div>
+      </div>
+      <div class="daily-controls">
+        <button type="button" class="btn" id="prevDayBtn" title="আগের দিন">‹</button>
+        <button type="button" class="date-picker-btn" id="dailyDateBtn">
+          <span>📅</span>
+          <span id="dailyDateText">14 DEC 2026</span>
+        </button>
+        <button type="button" class="btn" id="nextDayBtn" title="পরের দিন">›</button>
+        <button type="button" class="btn" id="todayBtn">আজকে</button>
+      </div>
+    </section>
+
+    <!-- Main 4 Tabs -->
+    <nav class="nav-tabs" aria-label="মূল মেনু">
+      <button type="button" class="tab-btn active" data-tab="ticket">🎫 টিকেট</button>
+      <button type="button" class="tab-btn" data-tab="refund">↩ রিফান্ড</button>
+      <button type="button" class="tab-btn" data-tab="report">📊 রিপোর্ট</button>
+      <button type="button" class="tab-btn" data-tab="payment">💵 পরিশোধ</button>
+    </nav>
+
+    <!-- TAB 1: TICKET -->
+    <section id="tab-ticket" class="tab-content">
+      <div class="panel">
+        <div class="stats-grid-4">
+          <div class="stat-box">
+            <div class="stat-label">মোট টিকেটের দাম</div>
+            <div class="stat-value neutral" id="sumTicketPrice">৳০</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">মোট পেয়েছি</div>
+            <div class="stat-value" id="sumPaid">৳০</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">মোট বাকি</div>
+            <div class="stat-value due" id="sumDue">৳০</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">মোট লাভ</div>
+            <div class="stat-value" id="sumProfit">৳০</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <form id="ticketForm">
+          <div class="form-grid-4">
+            <div class="field">
+              <label for="passengerName">যাত্রীর নাম</label>
+              <input type="text" class="input" id="passengerName" placeholder="যাত্রীর নাম" />
+            </div>
+            <div class="field">
+              <label for="ticketPnr">টিকেটের পিএনআর</label>
+              <input type="text" class="input" id="ticketPnr" placeholder="যেমন: NUHFSM" />
+            </div>
+            <div class="field">
+              <label for="passengerPhone">যাত্রীর ফোন নম্বর</label>
+              <input type="text" class="input" id="passengerPhone" placeholder="ফোন নম্বর" />
+            </div>
+            <div class="field">
+              <label for="passportNo">পাসপোর্ট নং</label>
+              <input type="text" class="input" id="passportNo" placeholder="পাসপোর্ট নম্বর" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="iataSource">কোন আইটা থেকে ইস্যু হয়েছে</label>
+            <input type="text" class="input" id="iataSource" placeholder="যেমন: UVJDIP / SABRE / AKBAR" />
+          </div>
+
+          <div class="form-grid-4">
+            <div class="field">
+              <label for="destination">কোথায় যাবে</label>
+              <input type="text" class="input" id="destination" placeholder="গন্তব্য (যেমন: JED-DAC)" />
+            </div>
+            <div class="field">
+              <label for="buyPrice">কেনা দাম (৳)</label>
+              <input type="number" step="0.01" class="input" id="buyPrice" placeholder="0" />
+            </div>
+            <div class="field">
+              <label for="sellPrice">টিকেটের দাম / বিক্রয় (৳)</label>
+              <input type="number" step="0.01" class="input" id="sellPrice" placeholder="0" />
+            </div>
+            <div class="field">
+              <label for="paidAmount">কত টাকা দিয়েছে (৳)</label>
+              <input type="number" step="0.01" class="input" id="paidAmount" placeholder="0" />
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="issueDate">ইস্যুর তারিখ</label>
+              <input type="date" class="input" id="issueDate" />
+            </div>
+            <div class="field">
+              <label for="travelDate">যাওয়ার তারিখ</label>
+              <input type="date" class="input" id="travelDate" />
+            </div>
+            <div class="field">
+              <label for="returnDate">আসার তারিখ</label>
+              <input type="date" class="input" id="returnDate" />
+            </div>
+          </div>
+
+          <div class="calc-preview">
+            <span>বাকি: <strong id="formDuePreview">৳০</strong></span>
+            <span>•</span>
+            <span>লাভ: <strong id="formProfitPreview">৳০</strong></span>
+          </div>
+
+          <button type="submit" class="submit-btn" id="saveTicketBtn">সংরক্ষণ করুন</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="filter-row">
+          <input type="text" class="input" id="ticketSearch" placeholder="নাম, ফোন, পিএনআর বা গন্তব্য দিয়ে খুঁজুন" />
+          <select class="input" id="ticketFilterSelect">
+            <option value="all">সব টিকেট</option>
+            <option value="due">বাকি আছে এমন টিকেট</option>
+            <option value="paid">পরিশোধিত টিকেট</option>
+          </select>
+        </div>
+        <div id="ticketListContainer"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: REFUND -->
+    <section id="tab-refund" class="tab-content" hidden>
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">↩ রিফান্ড এন্ট্রি ও লাভ/সমন্বয়</div>
+        </div>
+        <form id="refundForm">
+          <div class="form-grid-4">
+            <div class="field">
+              <label for="refundPnr">পিএনআর / টিকেট রেফারেন্স</label>
+              <input type="text" class="input" id="refundPnr" placeholder="যেমন: UVJDIP" required />
+            </div>
+            <div class="field">
+              <label for="refundDate">রিফান্ডের তারিখ</label>
+              <input type="date" class="input" id="refundDate" required />
+            </div>
+            <div class="field">
+              <label for="refundProfit">রিফান্ড প্রফিট / চার্জ (৳)</label>
+              <input type="number" step="0.01" class="input" id="refundProfit" placeholder="0" required />
+            </div>
+            <div class="field">
+              <label for="refundAdjust">সমন্বয় / ফেরত পরিমাণ (৳)</label>
+              <input type="number" step="0.01" class="input" id="refundAdjust" placeholder="0" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="refundNote">বিবরণ / নোট</label>
+            <input type="text" class="input" id="refundNote" placeholder="যেমন: UVJDIP REFUND PROFIT" />
+          </div>
+          <button type="submit" class="submit-btn">রিফান্ড সংরক্ষণ করুন</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title" style="margin-bottom:12px;">সংরক্ষিত রিফান্ড তালিকা</div>
+        <div id="refundListContainer"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: REPORT -->
+    <section id="tab-report" class="tab-content" hidden>
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">📊 আর্থিক হিসাব ও রিপোর্ট</div>
+          <div class="header-actions">
+            <button type="button" class="btn" id="downloadCsvBtn">⬇ CSV ডাউনলোড</button>
+            <button type="button" class="btn btn-primary" id="printReportBtn">🖨 প্রিন্ট করুন</button>
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="field">
+            <label for="reportStartDate">শুরুর তারিখ</label>
+            <input type="date" class="input" id="reportStartDate" />
+          </div>
+          <div class="field">
+            <label for="reportEndDate">শেষ তারিখ</label>
+            <input type="date" class="input" id="reportEndDate" />
+          </div>
+          <div class="field">
+            <label for="reportIataFilter">আইটা (IATA) ফিল্টার</label>
+            <select class="input" id="reportIataFilter">
+              <option value="ALL">সব আইটা</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="stats-grid-6">
+          <div class="stat-box">
+            <div class="stat-label">মোট টিকেট সংখ্যা</div>
+            <div class="stat-value neutral" id="repTicketCount">০ টি</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">মোট বিক্রয় মূল্য</div>
+            <div class="stat-value neutral" id="repSellTotal">৳০</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">মোট কেনা খরচ</div>
+            <div class="stat-value neutral" id="repBuyTotal">৳০</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">মোট আদায় (পেয়েছি)</div>
+            <div class="stat-value" id="repPaidTotal">৳০</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">মোট বকেয়া (বাকি)</div>
+            <div class="stat-value due" id="repDueTotal">৳০</div>
+          </div>
+          <div class="stat-box highlight-profit">
+            <div class="stat-label">নিট মোট লাভ (রিফান্ডসহ)</div>
+            <div class="stat-value" id="repNetProfit">৳০</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily Sheet Adjustments for Spreadsheet Print -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">🧾 ডেইলি শিট সমন্বয় (প্রিন্ট টোটাল ধাপ)</div>
+        </div>
+        <form id="sheetAdjForm">
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="adjType">ধরন / শিরোনাম</label>
+              <select class="input" id="adjType">
+                <option value="MADA PAY">MADA PAY</option>
+                <option value="BOSS CASH RECV">BOSS CASH RECV</option>
+                <option value="DUE CARD">DUE CARD</option>
+                <option value="REFUND ADJUST UVJDIP">REFUND ADJUST UVJDIP</option>
+                <option value="STAR GOFLY">STAR GOFLY</option>
+                <option value="CUSTOM">অন্যান্য (নিচে লিখুন)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="adjCustomLabel">কাস্টম লেবেল (ঐচ্ছিক)</label>
+              <input type="text" class="input" id="adjCustomLabel" placeholder="যেমন: CASH IN" />
+            </div>
+            <div class="field">
+              <label for="adjAmount">পরিমাণ (৳)</label>
+              <input type="number" step="0.01" class="input" id="adjAmount" placeholder="0" required />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">ডেইলি শিটে সমন্বয় যোগ করুন</button>
+        </form>
+        <div id="sheetAdjList" style="margin-top:14px;"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title" style="margin-bottom:12px;">আইটা (IATA) ভিত্তিক হিসাব</div>
+        <div id="iataSummaryContainer"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PAYMENT (Recent Payment History section intentionally removed) -->
+    <section id="tab-payment" class="tab-content" hidden>
+      <div class="panel">
+        <div class="stats-grid-2" style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">
+          <div class="stat-box">
+            <div class="stat-label">সর্বমোট বকেয়া পাওনা</div>
+            <div class="stat-value due" id="payTotalDue">৳০</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">বকেয়া টিকেট সংখ্যা</div>
+            <div class="stat-value neutral" id="payDueCount">০ টি</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title" style="margin-bottom:12px;">💵 বাকি টাকা জমা নিন</div>
+        <form id="paymentForm">
+          <div class="form-grid-3" style="grid-template-columns:2fr 1fr auto;align-items:end;">
+            <div class="field" style="margin-bottom:0;">
+              <label for="duePassengerSelect">বকেয়া যাত্রী নির্বাচন করুন</label>
+              <select class="input" id="duePassengerSelect">
+                <option value="">-- যাত্রী বাছাই করুন --</option>
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="paymentAmount">জমার পরিমাণ (৳)</label>
+              <input type="number" step="0.01" class="input" id="paymentAmount" placeholder="টাকার পরিমাণ" />
+            </div>
+            <button type="submit" class="submit-btn" style="width:auto;padding:11px 22px;">জমা করুন</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title" style="margin-bottom:12px;">বাকি থাকা টিকেটসমূহ</div>
+        <div id="dueTicketsContainer"></div>
+      </div>
+    </section>
+
+    <div class="footer-note">আপনার ডেটা শুধু আপনিই দেখতে পারবেন।</div>
+  </div>
+
+  <!-- Custom Calendar Modal -->
+  <div class="cal-backdrop" id="calendarBackdrop" role="dialog" aria-modal="true">
+    <div class="cal-popup" onclick="event.stopPropagation()">
+      <div class="cal-top">
+        <select id="calMonthYearSelect" class="cal-month-select"></select>
+        <div class="cal-nav-btns">
+          <button type="button" class="cal-arrow" id="calPrevMonth">‹</button>
+          <button type="button" class="cal-arrow" id="calNextMonth">›</button>
+        </div>
+      </div>
+      <div class="cal-weekdays">
+        <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+      </div>
+      <div class="cal-month-label" id="calMonthLabel">DEC</div>
+      <div class="cal-days" id="calDaysGrid"></div>
+    </div>
+  </div>
+
+  <!-- Dedicated Spreadsheet Print View -->
+  <div class="print-sheet" id="printSheet">
+    <table class="sheet-table" id="printSheetTable"></table>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "ticket_hisab_khata_v2";
+    const MONTHS_SHORT = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+
+    function toIsoDate(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDisplayDate(iso) {
+      if (!iso) return "";
+      const [y, m, d] = iso.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      return `${d} ${MONTHS_SHORT[dt.getMonth()]} ${y}`;
+    }
+
+    function formatSheetDate(iso) {
+      if (!iso) return "";
+      const [y, m, d] = iso.split("-").map(Number);
+      return `${d}/${m}/${y}`;
+    }
+
+    function formatBdt(num) {
+      const val = Number(num) || 0;
+      const hasDec = Math.abs(val % 1) > 0.001;
+      const formatted = val.toLocaleString("en-US", {
+        minimumFractionDigits: hasDec ? 2 : 0,
+        maximumFractionDigits: 2
+      });
+      const bnDigits = formatted.replace(/\d/g, (ch) => "০১২৩৪৫৬৭৮৯"[ch]);
+      return `৳${bnDigits}`;
+    }
+
+    function formatSheetNum(num) {
+      const val = Number(num) || 0;
+      const hasDec = Math.abs(val % 1) > 0.001;
+      return val.toLocaleString("en-US", {
+        minimumFractionDigits: hasDec ? 2 : 0,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function loadState() {
+      const todayIso = toIsoDate(new Date());
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            selectedDate: parsed.selectedDate || todayIso,
+            viewMode: parsed.viewMode || "daily",
+            tickets: Array.isArray(parsed.tickets) ? parsed.tickets : [],
+            refunds: Array.isArray(parsed.refunds) ? parsed.refunds : [],
+            sheetAdjustments: Array.isArray(parsed.sheetAdjustments) ? parsed.sheetAdjustments : []
+          };
+        }
+      } catch (e) {}
+      return {
+        selectedDate: todayIso,
+        viewMode: "daily",
+        tickets: [],
+        refunds: [],
+        sheetAdjustments: []
+      };
+    }
+
+    let state = loadState();
+    let editingTicketId = null;
+    let calCursor = new Date();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".tab-content").forEach((sec) => {
+          sec.hidden = sec.id !== `tab-${target}`;
+        });
+        renderAll();
+      });
+    });
+
+    // Daily bar controls
+    function shiftSelectedDate(deltaDays) {
+      const [y, m, d] = state.selectedDate.split("-").map(Number);
+      const dt = new Date(y, m - 1, d + deltaDays);
+      state.selectedDate = toIsoDate(dt);
+      state.viewMode = "daily";
+      document.getElementById("issueDate").value = state.selectedDate;
+      saveState();
+      renderAll();
+    }
+
+    document.getElementById("prevDayBtn").addEventListener("click", () => shiftSelectedDate(-1));
+    document.getElementById("nextDayBtn").addEventListener("click", () => shiftSelectedDate(1));
+    document.getElementById("todayBtn").addEventListener("click", () => {
+      state.selectedDate = toIsoDate(new Date());
+      state.viewMode = "daily";
+      document.getElementById("issueDate").value = state.selectedDate;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("modeDailyBtn").addEventListener("click", () => {
+      state.viewMode = "daily";
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("modeAllBtn").addEventListener("click", () => {
+      state.viewMode = "all";
+      saveState();
+      renderAll();
+    });
+
+    // Calendar popup logic
+    const calBackdrop = document.getElementById("calendarBackdrop");
+    const calMonthYearSelect = document.getElementById("calMonthYearSelect");
+    const calDaysGrid = document.getElementById("calDaysGrid");
+    const calMonthLabel = document.getElementById("calMonthLabel");
+
+    function populateMonthYearOptions() {
+      const baseYear = new Date().getFullYear();
+      calMonthYearSelect.innerHTML = "";
+      for (let y = baseYear - 2; y <= baseYear + 2; y++) {
+        for (let m = 0; m < 12; m++) {
+          const opt = document.createElement("option");
+          opt.value = `${y}-${m}`;
+          opt.textContent = `${MONTHS_SHORT[m]} ${y} ▾`;
+          calMonthYearSelect.appendChild(opt);
+        }
+      }
+    }
+
+    function openCalendar() {
+      populateMonthYearOptions();
+      const [y, m] = state.selectedDate.split("-").map(Number);
+      calCursor = new Date(y, m - 1, 1);
+      renderCalendar();
+      calBackdrop.classList.add("open");
+    }
+
+    function renderCalendar() {
+      const year = calCursor.getFullYear();
+      const month = calCursor.getMonth();
+      calMonthYearSelect.value = `${year}-${month}`;
+      calMonthLabel.textContent = MONTHS_SHORT[month];
+
+      const activeDates = new Set(state.tickets.map((t) => t.issueDate));
+      const firstDayIndex = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      calDaysGrid.innerHTML = "";
+      for (let i = 0; i < firstDayIndex; i++) {
+        const blank = document.createElement("button");
+        blank.type = "button";
+        blank.className = "cal-day";
+        blank.disabled = true;
+        calDaysGrid.appendChild(blank);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cal-day";
+        btn.textContent = String(day);
+        if (iso === state.selectedDate) btn.classList.add("selected");
+        if (activeDates.has(iso)) btn.classList.add("has-data");
+        btn.addEventListener("click", () => {
+          state.selectedDate = iso;
+          state.viewMode = "daily";
+          document.getElementById("issueDate").value = iso;
+          saveState();
+          calBackdrop.classList.remove("open");
+          renderAll();
+        });
+        calDaysGrid.appendChild(btn);
+      }
+    }
+
+    document.getElementById("dailyDateBtn").addEventListener("click", openCalendar);
+    calBackdrop.addEventListener("click", () => calBackdrop.classList.remove("open"));
+    calMonthYearSelect.addEventListener("change", () => {
+      const [y, m] = calMonthYearSelect.value.split("-").map(Number);
+      calCursor = new Date(y, m, 1);
+      renderCalendar();
+    });
+    document.getElementById("calPrevMonth").addEventListener("click", () => {
+      calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() - 1, 1);
+      renderCalendar();
+    });
+    document.getElementById("calNextMonth").addEventListener("click", () => {
+      calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + 1, 1);
+      renderCalendar();
+    });
+
+    // Live calculation in ticket form
+    function updateFormPreview() {
+      const buy = parseFloat(document.getElementById("buyPrice").value) || 0;
+      const sell = parseFloat(document.getElementById("sellPrice").value) || 0;
+      const paid = parseFloat(document.getElementById("paidAmount").value) || 0;
+      const due = Math.max(0, sell - paid);
+      const profit = sell - buy;
+      document.getElementById("formDuePreview").textContent = formatBdt(due);
+      document.getElementById("formProfitPreview").textContent = formatBdt(profit);
+    }
+
+    ["buyPrice", "sellPrice", "paidAmount"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateFormPreview);
+    });
+
+    // Save Ticket
+    document.getElementById("ticketForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const buy = parseFloat(document.getElementById("buyPrice").value) || 0;
+      const sell = parseFloat(document.getElementById("sellPrice").value) || 0;
+      const paid = parseFloat(document.getElementById("paidAmount").value) || 0;
+      const issueDate = document.getElementById("issueDate").value || state.selectedDate;
+
+      const record = {
+        id: editingTicketId || `t_${Date.now()}`,
+        passengerName: document.getElementById("passengerName").value.trim(),
+        pnr: document.getElementById("ticketPnr").value.trim().toUpperCase(),
+        phone: document.getElementById("passengerPhone").value.trim(),
+        passport: document.getElementById("passportNo").value.trim(),
+        iata: document.getElementById("iataSource").value.trim().toUpperCase() || "GENERAL",
+        destination: document.getElementById("destination").value.trim().toUpperCase(),
+        buyPrice: buy,
+        sellPrice: sell,
+        paidAmount: paid,
+        issueDate,
+        travelDate: document.getElementById("travelDate").value,
+        returnDate: document.getElementById("returnDate").value
+      };
+
+      if (editingTicketId) {
+        state.tickets = state.tickets.map((t) => (t.id === editingTicketId ? record : t));
+        editingTicketId = null;
+        document.getElementById("saveTicketBtn").textContent = "সংরক্ষণ করুন";
+      } else {
+        state.tickets.unshift(record);
+      }
+
+      saveState();
+      e.target.reset();
+      document.getElementById("issueDate").value = state.selectedDate;
+      updateFormPreview();
+      renderAll();
+    });
+
+    // Refund Form
+    document.getElementById("refundForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      state.refunds.unshift({
+        id: `r_${Date.now()}`,
+        pnr: document.getElementById("refundPnr").value.trim().toUpperCase(),
+        date: document.getElementById("refundDate").value || state.selectedDate,
+        profit: parseFloat(document.getElementById("refundProfit").value) || 0,
+        adjust: parseFloat(document.getElementById("refundAdjust").value) || 0,
+        note: document.getElementById("refundNote").value.trim() || "REFUND PROFIT"
+      });
+      saveState();
+      e.target.reset();
+      document.getElementById("refundDate").value = state.selectedDate;
+      renderAll();
+    });
+
+    // Sheet Adjustment Form
+    document.getElementById("sheetAdjForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const selType = document.getElementById("adjType").value;
+      const customLabel = document.getElementById("adjCustomLabel").value.trim();
+      const label = selType === "CUSTOM" ? (customLabel || "ADJUSTMENT") : selType;
+      const amount = parseFloat(document.getElementById("adjAmount").value) || 0;
+      const activeDate = document.getElementById("reportStartDate").value || state.selectedDate;
+
+      state.sheetAdjustments.push({
+        id: `a_${Date.now()}`,
+        date: activeDate,
+        label,
+        amount
+      });
+      saveState();
+      document.getElementById("adjCustomLabel").value = "";
+      document.getElementById("adjAmount").value = "";
+      renderAll();
+    });
+
+    // Due Payment Form
+    document.getElementById("paymentForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const ticketId = document.getElementById("duePassengerSelect").value;
+      const addPay = parseFloat(document.getElementById("paymentAmount").value) || 0;
+      if (!ticketId || addPay <= 0) return;
+
+      state.tickets = state.tickets.map((t) => {
+        if (t.id === ticketId) {
+          const maxDue = Math.max(0, t.sellPrice - t.paidAmount);
+          const applied = Math.min(maxDue, addPay);
+          return { ...t, paidAmount: t.paidAmount + applied };
+        }
+        return t;
+      });
+      saveState();
+      document.getElementById("paymentAmount").value = "";
+      renderAll();
+    });
+
+    // Search & filter listeners
+    document.getElementById("ticketSearch").addEventListener("input", renderTicketsTab);
+    document.getElementById("ticketFilterSelect").addEventListener("change", renderTicketsTab);
+    ["reportStartDate", "reportEndDate", "reportIataFilter"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", renderReportTab);
+    });
+
+    function getScopedTickets() {
+      if (state.viewMode === "all") return state.tickets;
+      return state.tickets.filter((t) => t.issueDate === state.selectedDate);
+    }
+
+    function getScopedRefunds() {
+      if (state.viewMode === "all") return state.refunds;
+      return state.refunds.filter((r) => r.date === state.selectedDate);
+    }
+
+    function renderTicketsTab() {
+      const scoped = getScopedTickets();
+      const scopedRefunds = getScopedRefunds();
+
+      const totalSell = scoped.reduce((s, t) => s + (t.sellPrice || 0), 0);
+      const totalPaid = scoped.reduce((s, t) => s + (t.paidAmount || 0), 0);
+      const totalDue = scoped.reduce((s, t) => s + Math.max(0, (t.sellPrice || 0) - (t.paidAmount || 0)), 0);
+      const ticketProfit = scoped.reduce((s, t) => s + ((t.sellPrice || 0) - (t.buyPrice || 0)), 0);
+      const refundProfit = scopedRefunds.reduce((s, r) => s + (r.profit || 0), 0);
+
+      document.getElementById("sumTicketPrice").textContent = formatBdt(totalSell);
+      document.getElementById("sumPaid").textContent = formatBdt(totalPaid);
+      document.getElementById("sumDue").textContent = formatBdt(totalDue);
+      document.getElementById("sumProfit").textContent = formatBdt(ticketProfit + refundProfit);
+
+      const q = document.getElementById("ticketSearch").value.trim().toLowerCase();
+      const statusFilter = document.getElementById("ticketFilterSelect").value;
+
+      const filtered = scoped.filter((t) => {
+        const due = Math.max(0, (t.sellPrice || 0) - (t.paidAmount || 0));
+        if (statusFilter === "due" && due <= 0) return false;
+        if (statusFilter === "paid" && due > 0) return false;
+        if (!q) return true;
+        return (
+          (t.passengerName || "").toLowerCase().includes(q) ||
+          (t.phone || "").toLowerCase().includes(q) ||
+          (t.pnr || "").toLowerCase().includes(q) ||
+          (t.destination || "").toLowerCase().includes(q) ||
+          (t.iata || "").toLowerCase().includes(q)
+        );
+      });
+
+      const container = document.getElementById("ticketListContainer");
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-box">এখনো কোনো টিকেট যোগ করা হয়নি।</div>`;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>তারিখ</th>
+                <th>যাত্রী</th>
+                <th>PNR</th>
+                <th>আইটা</th>
+                <th>গন্তব্য</th>
+                <th>কেনা</th>
+                <th>বিক্রয়</th>
+                <th>জমা</th>
+                <th>বাকি</th>
+                <th>লাভ</th>
+                <th>অ্যাকশন</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filtered.map((t) => {
+                const due = Math.max(0, (t.sellPrice || 0) - (t.paidAmount || 0));
+                const profit = (t.sellPrice || 0) - (t.buyPrice || 0);
+                return `
+                  <tr>
+                    <td>${formatDisplayDate(t.issueDate)}</td>
+                    <td>${t.passengerName || "-"}</td>
+                    <td><strong>${t.pnr || "-"}</strong></td>
+                    <td>${t.iata || "-"}</td>
+                    <td>${t.destination || "-"}</td>
+                    <td>${formatBdt(t.buyPrice)}</td>
+                    <td>${formatBdt(t.sellPrice)}</td>
+                    <td>${formatBdt(t.paidAmount)}</td>
+                    <td style="color:var(--amber);font-weight:700;">${formatBdt(due)}</td>
+                    <td style="color:var(--green);font-weight:700;">${formatBdt(profit)}</td>
+                    <td>
+                      <button type="button" class="btn" onclick="editTicket('${t.id}')">এডিট</button>
+                      <button type="button" class="btn btn-danger" onclick="deleteTicket('${t.id}')">মুছুন</button>
+                    </td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    window.editTicket = function (id) {
+      const t = state.tickets.find((x) => x.id === id);
+      if (!t) return;
+      editingTicketId = id;
+      document.getElementById("passengerName").value = t.passengerName || "";
+      document.getElementById("ticketPnr").value = t.pnr || "";
+      document.getElementById("passengerPhone").value = t.phone || "";
+      document.getElementById("passportNo").value = t.passport || "";
+      document.getElementById("iataSource").value = t.iata || "";
+      document.getElementById("destination").value = t.destination || "";
+      document.getElementById("buyPrice").value = t.buyPrice || "";
+      document.getElementById("sellPrice").value = t.sellPrice || "";
+      document.getElementById("paidAmount").value = t.paidAmount || "";
+      document.getElementById("issueDate").value = t.issueDate || state.selectedDate;
+      document.getElementById("travelDate").value = t.travelDate || "";
+      document.getElementById("returnDate").value = t.returnDate || "";
+      document.getElementById("saveTicketBtn").textContent = "আপডেট করুন";
+      updateFormPreview();
+      document.querySelector('.tab-btn[data-tab="ticket"]').click();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.deleteTicket = function (id) {
+      state.tickets = state.tickets.filter((x) => x.id !== id);
+      saveState();
+      renderAll();
+    };
+
+    window.deleteRefund = function (id) {
+      state.refunds = state.refunds.filter((x) => x.id !== id);
+      saveState();
+      renderAll();
+    };
+
+    window.deleteAdj = function (id) {
+      state.sheetAdjustments = state.sheetAdjustments.filter((x) => x.id !== id);
+      saveState();
+      renderAll();
+    };
+
+    function renderRefundsTab() {
+      const list = getScopedRefunds();
+      const container = document.getElementById("refundListContainer");
+      if (list.length === 0) {
+        container.innerHTML = `<div class="empty-box">কোনো রিফান্ড এন্ট্রি পাওয়া যায়নি।</div>`;
+        return;
+      }
+      container.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>তারিখ</th>
+                <th>PNR</th>
+                <th>বিবরণ</th>
+                <th>রিফান্ড প্রফিট</th>
+                <th>সমন্বয়</th>
+                <th>অ্যাকশন</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list.map((r) => `
+                <tr>
+                  <td>${formatDisplayDate(r.date)}</td>
+                  <td><strong>${r.pnr}</strong></td>
+                  <td>${r.note}</td>
+                  <td style="color:var(--green);font-weight:700;">${formatBdt(r.profit)}</td>
+                  <td>${formatBdt(r.adjust)}</td>
+                  <td><button type="button" class="btn btn-danger" onclick="deleteRefund('${r.id}')">মুছুন</button></td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function getFilteredReportData() {
+      const start = document.getElementById("reportStartDate").value;
+      const end = document.getElementById("reportEndDate").value;
+      const iata = document.getElementById("reportIataFilter").value;
+
+      const tickets = state.tickets.filter((t) => {
+        if (start && t.issueDate < start) return false;
+        if (end && t.issueDate > end) return false;
+        if (iata && iata !== "ALL" && t.iata !== iata) return false;
+        return true;
+      });
+
+      const refunds = state.refunds.filter((r) => {
+        if (start && r.date < start) return false;
+        if (end && r.date > end) return false;
+        return true;
+      });
+
+      const sheetDate = start || state.selectedDate;
+      const adjustments = state.sheetAdjustments.filter((a) => {
+        if (start && end) return a.date >= start && a.date <= end;
+        return a.date === sheetDate;
+      });
+
+      return { tickets, refunds, adjustments, sheetDate };
+    }
+
+    function renderReportTab() {
+      // Update IATA filter options
+      const iataSelect = document.getElementById("reportIataFilter");
+      const currentIata = iataSelect.value || "ALL";
+      const allIatas = Array.from(new Set(state.tickets.map((t) => t.iata).filter(Boolean)));
+      iataSelect.innerHTML = `<option value="ALL">সব আইটা</option>` +
+        allIatas.map((code) => `<option value="${code}">${code}</option>`).join("");
+      iataSelect.value = allIatas.includes(currentIata) ? currentIata : "ALL";
+
+      const { tickets, refunds, adjustments } = getFilteredReportData();
+
+      const sellTotal = tickets.reduce((s, t) => s + (t.sellPrice || 0), 0);
+      const buyTotal = tickets.reduce((s, t) => s + (t.buyPrice || 0), 0);
+      const paidTotal = tickets.reduce((s, t) => s + (t.paidAmount || 0), 0);
+      const dueTotal = tickets.reduce((s, t) => s + Math.max(0, (t.sellPrice || 0) - (t.paidAmount || 0)), 0);
+      const ticketProfit = tickets.reduce((s, t) => s + ((t.sellPrice || 0) - (t.buyPrice || 0)), 0);
+      const refundProfit = refunds.reduce((s, r) => s + (r.profit || 0), 0);
+
+      document.getElementById("repTicketCount").textContent = `${tickets.length.toString().replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d])} টি`;
+      document.getElementById("repSellTotal").textContent = formatBdt(sellTotal);
+      document.getElementById("repBuyTotal").textContent = formatBdt(buyTotal);
+      document.getElementById("repPaidTotal").textContent = formatBdt(paidTotal);
+      document.getElementById("repDueTotal").textContent = formatBdt(dueTotal);
+      document.getElementById("repNetProfit").textContent = formatBdt(ticketProfit + refundProfit);
+
+      // Render adjustments list
+      const adjContainer = document.getElementById("sheetAdjList");
+      if (adjustments.length === 0) {
+        adjContainer.innerHTML = `<div style="font-size:13px;color:var(--text-muted);">এই তারিখের জন্য কোনো অতিরিক্ত সমন্বয় যোগ করা হয়নি।</div>`;
+      } else {
+        adjContainer.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>তারিখ</th><th>আইটেম</th><th>পরিমাণ</th><th>অ্যাকশন</th></tr>
+              </thead>
+              <tbody>
+                ${adjustments.map((a) => `
+                  <tr>
+                    <td>${formatSheetDate(a.date)}</td>
+                    <td><strong>${a.label}</strong></td>
+                    <td>${formatBdt(a.amount)}</td>
+                    <td><button type="button" class="btn btn-danger" onclick="deleteAdj('${a.id}')">মুছুন</button></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      // Render IATA breakdown
+      const iataMap = {};
+      tickets.forEach((t) => {
+        const k = t.iata || "GENERAL";
+        if (!iataMap[k]) iataMap[k] = { count: 0, buy: 0, sell: 0, profit: 0 };
+        iataMap[k].count += 1;
+        iataMap[k].buy += t.buyPrice || 0;
+        iataMap[k].sell += t.sellPrice || 0;
+        iataMap[k].profit += (t.sellPrice || 0) - (t.buyPrice || 0);
+      });
+
+      const iataKeys = Object.keys(iataMap);
+      const iataContainer = document.getElementById("iataSummaryContainer");
+      if (iataKeys.length === 0) {
+        iataContainer.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>আইটার নাম</th><th>টিকেট</th><th>কেনা দাম</th><th>বিক্রয় দাম</th><th>লাভ</th></tr>
+              </thead>
+            </table>
+          </div>
+          <div class="empty-box" style="border-top:none;border-radius:0 0 10px 10px;">কোনো তথ্য পাওয়া যায়নি</div>
+        `;
+      } else {
+        iataContainer.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>আইটার নাম</th><th>টিকেট</th><th>কেনা দাম</th><th>বিক্রয় দাম</th><th>লাভ</th></tr>
+              </thead>
+              <tbody>
+                ${iataKeys.map((k) => `
+                  <tr>
+                    <td><strong>${k}</strong></td>
+                    <td>${iataMap[k].count}</td>
+                    <td>${formatBdt(iataMap[k].buy)}</td>
+                    <td>${formatBdt(iataMap[k].sell)}</td>
+                    <td style="color:var(--green);font-weight:700;">${formatBdt(iataMap[k].profit)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      buildPrintSheet(tickets, refunds, adjustments);
+    }
+
+    // Build Spreadsheet Print Layout matching Image 15/16
+    function buildPrintSheet(tickets, refunds, adjustments) {
+      const tbl = document.getElementById("printSheetTable");
+      const start = document.getElementById("reportStartDate").value;
+      const dateLabel = start ? formatSheetDate(start) : formatSheetDate(state.selectedDate);
+
+      let rowsHtml = `
+        <tr>
+          <td style="width:28%;"></td>
+          <td class="sheet-date-hdr" style="width:20%;">${dateLabel}</td>
+          <td style="width:16%;"></td>
+          <td class="sheet-profit-hdr" style="width:16%;">PROFIT</td>
+          <td style="width:20%;"></td>
+        </tr>
+      `;
+
+      let runningAmt = 0;
+      let runningProfit = 0;
+
+      tickets.forEach((t) => {
+        const amt = Number(t.sellPrice) || 0;
+        const profit = (Number(t.sellPrice) || 0) - (Number(t.buyPrice) || 0);
+        runningAmt += amt;
+        runningProfit += profit;
+        const code = t.pnr || t.passport || t.passengerName || "";
+        rowsHtml += `
+          <tr>
+            <td></td>
+            <td></td>
+            <td class="sheet-amt">${formatSheetNum(amt)}</td>
+            <td class="sheet-profit">${formatSheetNum(profit)}</td>
+            <td class="sheet-code">${code}</td>
+          </tr>
+        `;
+      });
+
+      refunds.forEach((r) => {
+        const rProfit = Number(r.profit) || 0;
+        runningProfit += rProfit;
+        const title = r.note ? r.note.toUpperCase() : `${r.pnr} REFUND PROFIT`;
+        rowsHtml += `
+          <tr>
+            <td class="sheet-label">${title}</td>
+            <td></td>
+            <td class="sheet-amt">0</td>
+            <td class="sheet-profit">${formatSheetNum(rProfit)}</td>
+            <td></td>
+          </tr>
+        `;
+      });
+
+      rowsHtml += `
+        <tr class="sheet-total-row">
+          <td></td>
+          <td class="sheet-label">TOTAL</td>
+          <td class="sheet-amt">${formatSheetNum(runningAmt)}</td>
+          <td class="sheet-profit">${formatSheetNum(runningProfit)}</td>
+          <td></td>
+        </tr>
+      `;
+
+      let runningBalance = runningAmt;
+      adjustments.forEach((adj) => {
+        const val = Number(adj.amount) || 0;
+        runningBalance = runningBalance - val;
+        const isBossCash = adj.label.toUpperCase().includes("BOSS");
+        rowsHtml += `
+          <tr>
+            <td class="sheet-label">${isBossCash ? "BOSS" : ""}</td>
+            <td class="sheet-label">${isBossCash ? adj.label.replace(/^BOSS\s*/i, "") || adj.label : ""}</td>
+            <td class="sheet-label">${!isBossCash ? adj.label : ""}</td>
+            <td class="sheet-amt">${formatSheetNum(val)}</td>
+            <td></td>
+          </tr>
+          <tr class="sheet-total-row">
+            <td></td>
+            <td class="sheet-label">TOTAL</td>
+            <td></td>
+            <td class="sheet-amt">${formatSheetNum(runningBalance)}</td>
+            <td></td>
+          </tr>
+        `;
+      });
+
+      tbl.innerHTML = rowsHtml;
+    }
+
+    function renderPaymentTab() {
+      const scoped = getScopedTickets();
+      const dueItems = scoped
+        .map((t) => ({ ...t, due: Math.max(0, (t.sellPrice || 0) - (t.paidAmount || 0)) }))
+        .filter((t) => t.due > 0);
+
+      const totalDue = dueItems.reduce((s, t) => s + t.due, 0);
+      document.getElementById("payTotalDue").textContent = formatBdt(totalDue);
+      document.getElementById("payDueCount").textContent = `${dueItems.length.toString().replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d])} টি`;
+
+      const select = document.getElementById("duePassengerSelect");
+      select.innerHTML = `<option value="">-- যাত্রী বাছাই করুন --</option>` +
+        dueItems.map((t) => `<option value="${t.id}">${t.passengerName || "যাত্রী"} (${t.pnr || "PNR"}) — বাকি ${formatBdt(t.due)}</option>`).join("");
+
+      const container = document.getElementById("dueTicketsContainer");
+      if (dueItems.length === 0) {
+        container.innerHTML = `<div class="empty-box">আলহামদুলিল্লাহ! কোনো যাত্রীর কাছে টাকা বাকি নেই।</div>`;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>যাত্রী</th><th>PNR</th><th>মোট দাম</th><th>জমা দিয়েছে</th><th>বাকি</th></tr>
+            </thead>
+            <tbody>
+              ${dueItems.map((t) => `
+                <tr>
+                  <td>${t.passengerName || "-"}</td>
+                  <td><strong>${t.pnr || "-"}</strong></td>
+                  <td>${formatBdt(t.sellPrice)}</td>
+                  <td>${formatBdt(t.paidAmount)}</td>
+                  <td style="color:var(--amber);font-weight:700;">${formatBdt(t.due)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      document.getElementById("dailyDateText").textContent = formatDisplayDate(state.selectedDate);
+      document.getElementById("modeDailyBtn").classList.toggle("active", state.viewMode === "daily");
+      document.getElementById("modeAllBtn").classList.toggle("active", state.viewMode === "all");
+      renderTicketsTab();
+      renderRefundsTab();
+      renderReportTab();
+      renderPaymentTab();
+    }
+
+    // Print & CSV
+    document.getElementById("printReportBtn").addEventListener("click", () => {
+      const { tickets, refunds, adjustments } = getFilteredReportData();
+      buildPrintSheet(tickets, refunds, adjustments);
+      window.print();
+    });
+
+    document.getElementById("downloadCsvBtn").addEventListener("click", () => {
+      const { tickets } = getFilteredReportData();
+      const headers = ["Date", "Passenger", "PNR", "IATA", "Destination", "Buy", "Sell", "Paid", "Due", "Profit"];
+      const lines = [headers.join(",")];
+      tickets.forEach((t) => {
+        const due = Math.max(0, (t.sellPrice || 0) - (t.paidAmount || 0));
+        const profit = (t.sellPrice || 0) - (t.buyPrice || 0);
+        lines.push([
+          t.issueDate,
+          `"${(t.passengerName || "").replace(/"/g, '""')}"`,
+          t.pnr || "",
+          t.iata || "",
+          t.destination || "",
+          t.buyPrice || 0,
+          t.sellPrice || 0,
+          t.paidAmount || 0,
+          due,
+          profit
+        ].join(","));
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `ticket-report-${state.selectedDate}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Backup & Restore JSON
+    document.getElementById("backupBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `ticket-hisab-backup-${toIsoDate(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("restoreBtn").addEventListener("click", () => {
+      document.getElementById("restoreFileInput").click();
+    });
+
+    document.getElementById("restoreFileInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if (imported && Array.isArray(imported.tickets)) {
+            state = {
+              selectedDate: imported.selectedDate || state.selectedDate,
+              viewMode: imported.viewMode || "daily",
+              tickets: imported.tickets,
+              refunds: Array.isArray(imported.refunds) ? imported.refunds : [],
+              sheetAdjustments: Array.isArray(imported.sheetAdjustments) ? imported.sheetAdjustments : []
+            };
+            saveState();
+            renderAll();
+          }
+        } catch (err) {}
+      };
+      reader.readAsText(file);
+    });
+
+    // Initial setup
+    document.getElementById("issueDate").value = state.selectedDate;
+    document.getElementById("refundDate").value = state.selectedDate;
+    updateFormPreview();
+    renderAll();
+  </script>
+</body>
+</html>
